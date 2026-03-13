@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PollVault — Vote</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #13131a;
+      --surface2: #1c1c28;
+      --border: #2a2a3d;
+      --accent: #7c6ff7;
+      --accent2: #f7c06f;
+      --text: #e8e8f0;
+      --muted: #6b6b8a;
+      --danger: #f76f7c;
+      --success: #6ff7b3;
+      --radius: 12px;
+    }
+
+    html, body { height: 100%; }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      background-image:
+        radial-gradient(ellipse 70% 50% at 50% -20%, rgba(124,111,247,0.2) 0%, transparent 60%);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 40px;
+      border-bottom: 1px solid var(--border);
+    }
+    .logo { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.03em; }
+    .logo span { color: var(--accent); }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-left: 24px;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--text); }
+
+    .page {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: calc(100vh - 73px);
+      padding: 40px 24px;
+    }
+
+    .vote-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 48px;
+      width: 100%;
+      max-width: 560px;
+      text-align: center;
+      animation: slideUp 0.5s cubic-bezier(0.16,1,0.3,1);
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .poll-id-tag {
+      display: inline-block;
+      background: rgba(124,111,247,0.12);
+      color: var(--accent);
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      font-family: 'DM Mono', monospace;
+      letter-spacing: 0.05em;
+      margin-bottom: 24px;
+    }
+
+    .question-text {
+      font-size: clamp(1.4rem, 3vw, 2rem);
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.03em;
+      margin-bottom: 36px;
+    }
+
+    .answer-area {
+      margin-bottom: 28px;
+    }
+
+    .answer-label {
+      text-align: left;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .answer-input {
+      width: 100%;
+      background: var(--surface2);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      outline: none;
+      text-align: center;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .answer-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(124,111,247,0.12);
+    }
+    .answer-input::placeholder { color: var(--muted); font-weight: 400; }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .btn {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 16px;
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+      letter-spacing: 0.02em;
+    }
+    .btn:hover { opacity: 0.88; transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+    .counter {
+      margin-top: 20px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-family: 'DM Mono', monospace;
+    }
+    .counter strong { color: var(--accent2); }
+
+    .thanks-view {
+      display: none;
+      animation: slideUp 0.4s ease;
+    }
+    .thanks-view.show { display: block; }
+    .main-view { transition: opacity 0.3s; }
+    .main-view.hidden { display: none; }
+
+    .checkmark {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: rgba(111,247,179,0.12);
+      border: 2px solid rgba(111,247,179,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 24px;
+      font-size: 1.8rem;
+    }
+
+    .thanks-title {
+      font-size: 1.8rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 12px;
+      color: var(--success);
+    }
+
+    .thanks-subtitle { color: var(--muted); margin-bottom: 32px; font-size: 0.95rem; }
+
+    .action-links {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .btn-sm {
+      padding: 12px 22px;
+      font-size: 0.9rem;
+      width: auto;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); opacity: 1; }
+
+    .error-view {
+      text-align: center;
+      padding: 40px;
+    }
+    .error-icon { font-size: 3rem; margin-bottom: 16px; }
+    .error-msg { color: var(--muted); }
+
+    .loading {
+      text-align: center;
+      padding: 60px;
+      color: var(--muted);
+    }
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 0 auto 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="logo">Poll<span>Vault</span></div>
+    <div class="nav-links">
+      <a href="index.html">Create</a>
+      <a href="vote.html" class="active">Vote</a>
+      <a href="results.html">Results</a>
+    </div>
+  </nav>
+
+  <div class="page">
+    <div class="vote-card" id="voteCard">
+      <div class="loading" id="loadingView">
+        <div class="spinner"></div>
+        Loading poll...
+      </div>
+
+      <div class="error-view" id="errorView" style="display:none">
+        <div class="error-icon">🔍</div>
+        <h2 style="margin-bottom:8px">Poll Not Found</h2>
+        <p class="error-msg">The poll ID doesn't exist or was deleted.</p>
+        <br>
+        <a href="index.html" style="color:var(--accent);text-decoration:none;font-weight:700">← Back to Home</a>
+      </div>
+
+      <div class="main-view" id="mainView" style="display:none">
+        <div class="poll-id-tag" id="pollIdTag">POLL #----</div>
+        <div class="question-text" id="questionText">Loading...</div>
+        <div class="answer-area">
+          <div class="answer-label">Your Answer</div>
+          <input type="text" id="answerInput" class="answer-input" placeholder="Enter a full name..." maxlength="100" />
+          <div class="hint">Enter the full name — capitalization doesn't matter</div>
+        </div>
+        <button class="btn" id="submitBtn" onclick="submitVote()">Submit Answer</button>
+        <div class="counter" id="counter"></div>
+      </div>
+
+      <div class="thanks-view" id="thanksView">
+        <div class="checkmark">✓</div>
+        <div class="thanks-title">Answer Submitted!</div>
+        <div class="thanks-subtitle">Your response has been counted.</div>
+        <div class="action-links">
+          <button class="btn btn-sm btn-outline" onclick="voteAgain()">Vote Again</button>
+          <button class="btn btn-sm" onclick="goResults()">See Results →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+      ? 'http://localhost:3001/api'
+      : '/api';
+
+    const params = new URLSearchParams(window.location.search);
+    const pollId = params.get('poll');
+    let currentPoll = null;
+
+    async function loadPoll() {
+      if (!pollId) { showError(); return; }
+      try {
+        const res = await fetch(`${API}/polls/${pollId}`);
+        if (!res.ok) { showError(); return; }
+        currentPoll = await res.json();
+        document.getElementById('pollIdTag').textContent = `POLL #${currentPoll.id}`;
+        document.getElementById('questionText').textContent = currentPoll.question;
+        updateCounter(currentPoll.totalResponses);
+        document.getElementById('loadingView').style.display = 'none';
+        document.getElementById('mainView').style.display = 'block';
+      } catch(e) { showError(); }
+    }
+
+    function updateCounter(n) {
+      document.getElementById('counter').innerHTML = `<strong>${n}</strong> response${n !== 1 ? 's' : ''} so far`;
+    }
+
+    function showError() {
+      document.getElementById('loadingView').style.display = 'none';
+      document.getElementById('errorView').style.display = 'block';
+    }
+
+    async function submitVote() {
+      const answer = document.getElementById('answerInput').value.trim();
+      if (!answer) {
+        document.getElementById('answerInput').focus();
+        return;
+      }
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.textContent = 'Submitting...';
+      try {
+        const res = await fetch(`${API}/polls/${pollId}/vote`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ answer })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error);
+        document.getElementById('mainView').style.display = 'none';
+        document.getElementById('thanksView').classList.add('show');
+      } catch(e) {
+        btn.disabled = false;
+        btn.textContent = 'Submit Answer';
+        alert(e.message);
+      }
+    }
+
+    function voteAgain() {
+      document.getElementById('thanksView').classList.remove('show');
+      document.getElementById('answerInput').value = '';
+      document.getElementById('mainView').style.display = 'block';
+      loadPoll();
+    }
+
+    function goResults() {
+      window.location.href = `results.html?poll=${pollId}`;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadPoll();
+      document.getElementById('answerInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter') submitVote();
+      });
+    });
+  </script>
+</body>
+</html>

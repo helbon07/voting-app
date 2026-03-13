@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PollVault — Create a Poll</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #13131a;
+      --surface2: #1c1c28;
+      --border: #2a2a3d;
+      --accent: #7c6ff7;
+      --accent2: #f7c06f;
+      --text: #e8e8f0;
+      --muted: #6b6b8a;
+      --danger: #f76f7c;
+      --success: #6ff7b3;
+      --radius: 12px;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 20% -10%, rgba(124,111,247,0.15) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 80% 110%, rgba(247,192,111,0.1) 0%, transparent 60%);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 40px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+    .logo span { color: var(--accent); }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-left: 24px;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--text); }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 60px 24px;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 56px;
+    }
+    .hero h1 {
+      font-size: clamp(2.2rem, 5vw, 3.5rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.04em;
+      margin-bottom: 16px;
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: var(--accent);
+      position: relative;
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.6;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 36px;
+      margin-bottom: 24px;
+    }
+
+    .card-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+      letter-spacing: 0.03em;
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input[type="text"]:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(124,111,247,0.15);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 14px 28px;
+      font-family: 'Syne', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+      letter-spacing: 0.02em;
+    }
+    .btn:hover { opacity: 0.88; transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); opacity: 1; }
+    .btn-danger { background: var(--danger); }
+
+    .success-box {
+      background: rgba(111,247,179,0.08);
+      border: 1px solid rgba(111,247,179,0.25);
+      border-radius: var(--radius);
+      padding: 28px;
+      display: none;
+    }
+    .success-box.show { display: block; animation: fadeIn 0.4s ease; }
+    .success-title { font-size: 1rem; font-weight: 700; color: var(--success); margin-bottom: 16px; }
+
+    .link-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .link-row input {
+      flex: 1;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.85rem;
+    }
+
+    .polls-list { display: flex; flex-direction: column; gap: 12px; }
+
+    .poll-item {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      transition: border-color 0.2s;
+    }
+    .poll-item:hover { border-color: var(--accent); }
+
+    .poll-info { flex: 1; min-width: 0; }
+    .poll-question { font-weight: 600; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .poll-meta { font-size: 0.78rem; color: var(--muted); font-family: 'DM Mono', monospace; margin-top: 4px; }
+
+    .poll-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+    .badge {
+      background: rgba(124,111,247,0.15);
+      color: var(--accent);
+      border-radius: 20px;
+      padding: 3px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+      transform: translateY(80px);
+      opacity: 0;
+      transition: transform 0.3s, opacity 0.3s;
+      z-index: 100;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.success { border-color: rgba(111,247,179,0.4); color: var(--success); }
+    .toast.error { border-color: rgba(247,111,124,0.4); color: var(--danger); }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .divider { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="logo">Poll<span>Vault</span></div>
+    <div class="nav-links">
+      <a href="index.html" class="active">Create</a>
+      <a href="vote.html">Vote</a>
+      <a href="results.html">Results</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="hero">
+      <h1>Ask anything,<br>discover <em>who</em> they pick</h1>
+      <p>Create a question, share the link, and see the top names in real-time.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">New Poll</div>
+      <label for="questionInput">Your Question</label>
+      <input type="text" id="questionInput" placeholder="e.g. Who is the best cricket player of all time?" maxlength="200" />
+      <br><br>
+      <button class="btn" onclick="createPoll()">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Create Poll
+      </button>
+    </div>
+
+    <div class="success-box" id="successBox">
+      <div class="success-title">✓ Poll created successfully!</div>
+      <label>Vote Link — share this with participants</label>
+      <div class="link-row">
+        <input type="text" id="voteLink" readonly />
+        <button class="btn btn-outline" onclick="copyLink('voteLink')">Copy</button>
+      </div>
+      <label>Results Link — view live results</label>
+      <div class="link-row">
+        <input type="text" id="resultsLink" readonly />
+        <button class="btn btn-outline" onclick="copyLink('resultsLink')">Copy</button>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="card">
+      <div class="card-title">Your Polls</div>
+      <div class="polls-list" id="pollsList">
+        <div class="empty-state">No polls yet. Create your first one above!</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const API = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+      ? 'http://localhost:3001/api'
+      : '/api';
+
+    async function createPoll() {
+      const q = document.getElementById('questionInput').value.trim();
+      if (!q) return showToast('Please enter a question', 'error');
+      try {
+        const res = await fetch(`${API}/polls`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question: q })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error);
+        showSuccessLinks(data.id);
+        document.getElementById('questionInput').value = '';
+        loadPolls();
+        showToast('Poll created!', 'success');
+      } catch(e) { showToast(e.message, 'error'); }
+    }
+
+    function showSuccessLinks(id) {
+      const base = window.location.origin + window.location.pathname.replace('index.html', '');
+      document.getElementById('voteLink').value = `${base}vote.html?poll=${id}`;
+      document.getElementById('resultsLink').value = `${base}results.html?poll=${id}`;
+      document.getElementById('successBox').classList.add('show');
+    }
+
+    async function loadPolls() {
+      try {
+        const res = await fetch(`${API}/polls`);
+        const polls = await res.json();
+        const container = document.getElementById('pollsList');
+        if (!polls.length) {
+          container.innerHTML = '<div class="empty-state">No polls yet. Create your first one above!</div>';
+          return;
+        }
+        const base = window.location.origin + window.location.pathname.replace('index.html', '');
+        container.innerHTML = polls.map(p => `
+          <div class="poll-item">
+            <div class="poll-info">
+              <div class="poll-question">${escHtml(p.question)}</div>
+              <div class="poll-meta">ID: ${p.id} · ${p.totalResponses} response${p.totalResponses !== 1 ? 's' : ''}</div>
+            </div>
+            <div class="poll-actions">
+              <span class="badge">${p.totalResponses}</span>
+              <button class="btn btn-outline" style="padding:8px 14px;font-size:0.8rem" onclick="window.open('vote.html?poll=${p.id}')">Vote</button>
+              <button class="btn btn-outline" style="padding:8px 14px;font-size:0.8rem" onclick="window.open('results.html?poll=${p.id}')">Results</button>
+              <button class="btn btn-danger" style="padding:8px 14px;font-size:0.8rem" onclick="deletePoll('${p.id}')">✕</button>
+            </div>
+          </div>
+        `).join('');
+      } catch(e) {}
+    }
+
+    async function deletePoll(id) {
+      if (!confirm('Delete this poll and all its responses?')) return;
+      await fetch(`${API}/polls/${id}`, { method: 'DELETE' });
+      loadPolls();
+      showToast('Poll deleted', 'success');
+    }
+
+    function copyLink(id) {
+      const el = document.getElementById(id);
+      navigator.clipboard.writeText(el.value).then(() => showToast('Copied to clipboard!', 'success'));
+    }
+
+    function showToast(msg, type = '') {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = `toast show ${type}`;
+      setTimeout(() => t.className = 'toast', 2800);
+    }
+
+    function escHtml(s) {
+      return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    document.getElementById('questionInput').addEventListener('keydown', e => { if(e.key === 'Enter') createPoll(); });
+    loadPolls();
+    setInterval(loadPolls, 8000);
+  </script>
+</body>
+</html>

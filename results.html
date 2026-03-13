@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PollVault — Results</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #13131a;
+      --surface2: #1c1c28;
+      --border: #2a2a3d;
+      --accent: #7c6ff7;
+      --accent2: #f7c06f;
+      --text: #e8e8f0;
+      --muted: #6b6b8a;
+      --danger: #f76f7c;
+      --success: #6ff7b3;
+      --radius: 12px;
+    }
+
+    html, body { min-height: 100%; background: var(--bg); color: var(--text); font-family: 'Syne', sans-serif; }
+    body {
+      background-image:
+        radial-gradient(ellipse 60% 40% at 100% 0%, rgba(247,192,111,0.12) 0%, transparent 50%),
+        radial-gradient(ellipse 60% 40% at 0% 100%, rgba(124,111,247,0.12) 0%, transparent 50%);
+    }
+
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 40px; border-bottom: 1px solid var(--border);
+    }
+    .logo { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.03em; }
+    .logo span { color: var(--accent); }
+    .nav-links a {
+      color: var(--muted); text-decoration: none; font-size: 0.9rem;
+      font-weight: 600; margin-left: 24px; transition: color 0.2s;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--text); }
+
+    .container { max-width: 680px; margin: 0 auto; padding: 48px 24px; }
+
+    .header { margin-bottom: 40px; }
+
+    .poll-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(124,111,247,0.1); color: var(--accent);
+      border: 1px solid rgba(124,111,247,0.2); border-radius: 20px;
+      padding: 4px 14px; font-size: 0.75rem; font-weight: 700;
+      font-family: 'DM Mono', monospace; margin-bottom: 16px;
+    }
+    .live-dot {
+      width: 7px; height: 7px; background: var(--success);
+      border-radius: 50%; animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.7); }
+    }
+
+    h1 {
+      font-size: clamp(1.4rem, 3.5vw, 2.2rem);
+      font-weight: 800; line-height: 1.2;
+      letter-spacing: -0.03em; margin-bottom: 12px;
+    }
+
+    .stats-row {
+      display: flex; gap: 20px; flex-wrap: wrap; margin-top: 16px;
+    }
+    .stat {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px 18px;
+    }
+    .stat-value { font-size: 1.5rem; font-weight: 800; font-family: 'DM Mono', monospace; }
+    .stat-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; }
+
+    .section-title {
+      font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 16px;
+    }
+
+    .results-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 40px; }
+
+    .result-item {
+      position: relative; overflow: hidden;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px 20px;
+      display: flex; align-items: center; gap: 16px;
+      animation: fadeIn 0.4s ease both;
+    }
+    .result-item:nth-child(1) { animation-delay: 0.05s; border-color: rgba(247,192,111,0.3); }
+    .result-item:nth-child(2) { animation-delay: 0.1s; }
+    .result-item:nth-child(3) { animation-delay: 0.15s; }
+    .result-item:nth-child(4) { animation-delay: 0.2s; }
+    .result-item:nth-child(5) { animation-delay: 0.25s; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateX(-12px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .bar-bg {
+      position: absolute; left: 0; top: 0; bottom: 0;
+      background: rgba(124,111,247,0.06);
+      transition: width 0.8s cubic-bezier(0.16,1,0.3,1);
+    }
+    .result-item:nth-child(1) .bar-bg { background: rgba(247,192,111,0.08); }
+
+    .rank {
+      font-size: 1.3rem; font-weight: 800; font-family: 'DM Mono', monospace;
+      width: 32px; text-align: center; flex-shrink: 0; position: relative;
+      color: var(--muted);
+    }
+    .result-item:nth-child(1) .rank { color: var(--accent2); font-size: 1.5rem; }
+    .result-item:nth-child(2) .rank { color: #c0c0d0; }
+    .result-item:nth-child(3) .rank { color: #b87333; }
+
+    .result-info { flex: 1; position: relative; min-width: 0; }
+    .result-name {
+      font-size: 1.05rem; font-weight: 700; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+    .result-item:nth-child(1) .result-name { font-size: 1.15rem; color: var(--accent2); }
+
+    .result-pct { font-size: 0.78rem; color: var(--muted); font-family: 'DM Mono', monospace; margin-top: 3px; }
+
+    .vote-count {
+      font-size: 1.3rem; font-weight: 800; font-family: 'DM Mono', monospace;
+      color: var(--accent); position: relative; flex-shrink: 0; text-align: right;
+    }
+    .result-item:nth-child(1) .vote-count { color: var(--accent2); font-size: 1.5rem; }
+    .vote-label { font-size: 0.7rem; color: var(--muted); }
+
+    .empty-state {
+      text-align: center; padding: 60px 40px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); color: var(--muted);
+    }
+    .empty-icon { font-size: 2.5rem; margin-bottom: 12px; }
+
+    .refresh-row {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .btn-refresh {
+      background: transparent; border: 1px solid var(--border);
+      color: var(--muted); border-radius: 8px; padding: 8px 16px;
+      font-family: 'Syne', sans-serif; font-size: 0.82rem;
+      font-weight: 600; cursor: pointer; transition: all 0.2s;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .btn-refresh:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-refresh.spinning svg { animation: spin 0.6s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .auto-label {
+      font-size: 0.75rem; color: var(--muted); font-family: 'DM Mono', monospace;
+    }
+
+    .action-bar {
+      display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: var(--accent); color: #fff; border: none;
+      border-radius: 8px; padding: 12px 22px;
+      font-family: 'Syne', sans-serif; font-size: 0.9rem;
+      font-weight: 700; cursor: pointer; text-decoration: none;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    .btn:hover { opacity: 0.88; transform: translateY(-1px); }
+    .btn-outline {
+      background: transparent; border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); opacity: 1; }
+
+    .loading {
+      text-align: center; padding: 80px; color: var(--muted);
+    }
+    .spinner {
+      width: 36px; height: 36px; border: 3px solid var(--border);
+      border-top-color: var(--accent); border-radius: 50%;
+      animation: spin 0.7s linear infinite; margin: 0 auto 16px;
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="logo">Poll<span>Vault</span></div>
+    <div class="nav-links">
+      <a href="index.html">Create</a>
+      <a href="vote.html">Vote</a>
+      <a href="results.html" class="active">Results</a>
+    </div>
+  </nav>
+
+  <div class="container" id="app">
+    <div class="loading">
+      <div class="spinner"></div>
+      Loading results...
+    </div>
+  </div>
+
+  <script>
+    const API = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+      ? 'http://localhost:3001/api'
+      : '/api';
+
+    const params = new URLSearchParams(window.location.search);
+    const pollId = params.get('poll');
+    let autoRefreshInterval = null;
+    let countdown = 10;
+
+    async function loadResults(spinning = false) {
+      if (!pollId) {
+        renderNoPoll(); return;
+      }
+      try {
+        const res = await fetch(`${API}/polls/${pollId}/results`);
+        if (!res.ok) { renderError(); return; }
+        const data = await res.json();
+        renderResults(data);
+      } catch(e) { renderError(); }
+    }
+
+    function renderResults(data) {
+      const total = data.totalResponses;
+      const top5 = data.top5;
+      const max = top5.length > 0 ? top5[0].votes : 1;
+
+      const app = document.getElementById('app');
+      app.innerHTML = `
+        <div class="header">
+          <div class="poll-tag">
+            <span class="live-dot"></span>
+            LIVE · POLL #${data.id}
+          </div>
+          <h1>${escHtml(data.question)}</h1>
+          <div class="stats-row">
+            <div class="stat">
+              <div class="stat-value">${total}</div>
+              <div class="stat-label">Total Responses</div>
+            </div>
+            <div class="stat">
+              <div class="stat-value">${top5.length}</div>
+              <div class="stat-label">Unique Names</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="refresh-row">
+          <div class="section-title">Top ${top5.length} Results</div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <span class="auto-label" id="autoLabel">Auto-refresh in <span id="cdNum">10</span>s</span>
+            <button class="btn-refresh" id="refreshBtn" onclick="manualRefresh()">
+              <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+              </svg>
+              Refresh
+            </button>
+          </div>
+        </div>
+
+        <div class="results-list" id="resultsList">
+          ${top5.length === 0
+            ? `<div class="empty-state">
+                <div class="empty-icon">🗳️</div>
+                <p>No responses yet. Share the voting link to get started!</p>
+               </div>`
+            : top5.map((item, i) => {
+                const pct = total > 0 ? Math.round((item.votes / total) * 100) : 0;
+                const barPct = Math.round((item.votes / max) * 100);
+                const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i+1}`;
+                return `
+                  <div class="result-item">
+                    <div class="bar-bg" style="width:${barPct}%"></div>
+                    <div class="rank">${medal}</div>
+                    <div class="result-info">
+                      <div class="result-name">${escHtml(item.name)}</div>
+                      <div class="result-pct">${pct}% of responses</div>
+                    </div>
+                    <div style="text-align:right;position:relative">
+                      <div class="vote-count">${item.votes}</div>
+                      <div class="vote-label">${item.votes === 1 ? 'vote' : 'votes'}</div>
+                    </div>
+                  </div>
+                `;
+              }).join('')
+          }
+        </div>
+
+        <div class="action-bar">
+          <a href="vote.html?poll=${data.id}" class="btn">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M20 14.66V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5.34"/><polygon points="18 2 22 6 12 16 8 16 8 12 18 2"/></svg>
+            Submit a Vote
+          </a>
+          <a href="index.html" class="btn btn-outline">← All Polls</a>
+        </div>
+      `;
+
+      startCountdown();
+    }
+
+    function startCountdown() {
+      if (autoRefreshInterval) clearInterval(autoRefreshInterval);
+      countdown = 10;
+      autoRefreshInterval = setInterval(() => {
+        countdown--;
+        const el = document.getElementById('cdNum');
+        if (el) el.textContent = countdown;
+        if (countdown <= 0) {
+          loadResults();
+          countdown = 10;
+        }
+      }, 1000);
+    }
+
+    function manualRefresh() {
+      const btn = document.getElementById('refreshBtn');
+      if (btn) btn.classList.add('spinning');
+      loadResults().then(() => {
+        const b = document.getElementById('refreshBtn');
+        if (b) b.classList.remove('spinning');
+      });
+    }
+
+    function renderError() {
+      document.getElementById('app').innerHTML = `
+        <div style="text-align:center;padding:80px 40px">
+          <div style="font-size:3rem;margin-bottom:16px">🔍</div>
+          <h2 style="margin-bottom:8px">Poll Not Found</h2>
+          <p style="color:var(--muted);margin-bottom:24px">This poll doesn't exist or was deleted.</p>
+          <a href="index.html" style="color:var(--accent);text-decoration:none;font-weight:700">← Back to Home</a>
+        </div>
+      `;
+    }
+
+    function renderNoPoll() {
+      document.getElementById('app').innerHTML = `
+        <div style="text-align:center;padding:80px 40px">
+          <div style="font-size:3rem;margin-bottom:16px">📊</div>
+          <h2 style="margin-bottom:8px">No Poll Selected</h2>
+          <p style="color:var(--muted);margin-bottom:24px">Go to the home page and create a poll, or open a results link from a poll creator.</p>
+          <a href="index.html" style="color:var(--accent);text-decoration:none;font-weight:700">← Back to Home</a>
+        </div>
+      `;
+    }
+
+    function escHtml(s) {
+      return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    loadResults();
+  </script>
+</body>
+</html>
